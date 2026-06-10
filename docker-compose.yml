@@ -1,0 +1,25 @@
+services:
+  voice-assistant:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: speech-to-intent
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      - ASR_MODEL=${ASR_MODEL:-tiny.en}
+      - ASR_COMPUTE_TYPE=${ASR_COMPUTE_TYPE:-int8}
+      - PIPER_VOICE=${PIPER_VOICE:-en_US-lessac-low}
+      - HOST=0.0.0.0
+      - PORT=8000
+      - WAKE_WORD_MODEL=${WAKE_WORD_MODEL:-hey_jarvis}
+    volumes:
+      - ./models:/app/models
+      - ./results:/app/results
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    restart: unless-stopped
